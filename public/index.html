@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090914">
+<title>AKLATAN — Library Management</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="authView" class="auth-shell">
+ <div class="auth-card">
+  <div class="brand"><span class="brand-mark">A</span> AKLA<span>TAN</span></div>
+  <p class="muted">Your shared library workspace</p>
+  <div class="auth-tabs"><button class="selected" id="loginTab">Sign in</button><button id="registerTab">Create account</button></div>
+  <form id="authForm">
+   <label id="nameLabel" hidden>FULL NAME<input id="authName" autocomplete="name"></label>
+   <label>EMAIL ADDRESS<input id="authEmail" type="email" required autocomplete="email" placeholder="librarian@example.com"></label>
+   <label>PASSWORD<input id="authPassword" type="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters"></label>
+   <button class="primary wide" id="authSubmit">Sign in</button>
+  </form>
+  <p class="muted tiny">Accounts are shared through the same MongoDB database. Keep your login details private.</p>
+  <div id="authMessage" class="message"></div>
+ </div>
+</div>
+
+<div id="appView" class="app" hidden>
+ <aside class="sidebar">
+  <div class="brand"><span class="brand-mark">A</span> AKLA<span>TAN</span></div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="nav">
+   <button class="active" data-page="dashboard"><i>▦</i>Dashboard</button>
+   <button data-page="members"><i>♙</i>Members</button>
+   <button data-page="books"><i>▤</i>Books</button>
+   <button data-page="verify"><i>◇</i>Verify ID</button>
+   <button data-page="cipher"><i>⌘</i>Encryption</button>
+   <button data-page="circulation"><i>⇄</i>Borrow / Return</button>
+  </nav>
+  <div class="sidebar-bottom"><div class="side-note"><b>Shared library</b><p>Records are stored in MongoDB and available to signed-in staff.</p></div><button class="nav-button" id="logoutBtn">↪ Sign out</button></div>
+ </aside>
+ <main class="main">
+  <header class="topbar"><div><div class="muted tiny">LIBRARY MANAGEMENT</div><h1 id="pageTitle">Good day, Librarian</h1><p class="muted" id="pageSub">Here's what's happening in your library.</p></div><div class="top-actions"><button class="icon-btn" id="themeBtn" title="Toggle theme">☀</button><div class="user-chip" id="userChip">Librarian</div></div></header>
+
+  <section class="page active" id="dashboard">
+   <div class="stats">
+    <article class="card stat"><div class="stat-label">Total Members <span>♙</span></div><strong id="sMembers">0</strong><small>Registered members</small></article>
+    <article class="card stat"><div class="stat-label">Books in Catalog <span>▤</span></div><strong id="sBooks">0</strong><small>Unique book records</small></article>
+    <article class="card stat"><div class="stat-label">Currently Borrowed <span>⇄</span></div><strong id="sBorrowed">0</strong><small>Active loans</small></article>
+    <article class="card stat"><div class="stat-label">Returned <span>↩</span></div><strong id="sReturned">0</strong><small>Completed loans</small></article>
+   </div>
+   <div class="grid-two">
+    <article class="card"><div class="card-head"><h3>Library Overview</h3><span class="muted tiny">Live database totals</span></div><div class="overview-number" id="overviewTotal">0 <small>transactions</small></div><div class="overview-bars"><div><span>Borrowed</span><b id="barBorrowed">0</b><i><em id="barBorrowedFill"></em></i></div><div><span>Returned</span><b id="barReturned">0</b><i><em id="barReturnedFill"></em></i></div></div></article>
+    <article class="card"><div class="card-head"><h3>Quick Actions</h3></div><div class="quick-actions"><button data-go="members">＋ Register member</button><button data-go="books">＋ Add a book</button><button data-go="verify">◇ Verify an ID</button><button data-go="circulation">⇄ Borrow a book</button></div></article>
+   </div>
+   <article class="card table-card"><div class="card-head"><h3>Recent Transactions</h3><button class="text-button" data-go="circulation">View all →</button></div><div class="table-wrap"><table><thead><tr><th>MEMBER</th><th>BOOK</th><th>DUE DATE</th><th>STATUS</th></tr></thead><tbody id="recentRows"></tbody></table></div></article>
+  </section>
+
+  <section class="page" id="members">
+   <div class="section-head"><div><h2>Member Management</h2><p class="muted">Register members and issue library identification numbers.</p></div></div>
+   <article class="card form-card"><h3>Register New Member</h3><label>FULL NAME<input id="memberName" placeholder="e.g. Ana Cruz"></label><button class="primary" id="addMemberBtn">＋ Generate Member ID</button><div class="message" id="memberMessage"></div></article>
+   <article class="card table-card"><div class="card-head"><h3>Registered Members</h3><input class="table-search" id="memberSearch" placeholder="Search members..."></div><div class="table-wrap"><table><thead><tr><th>MEMBER</th><th>LIBRARY ID</th><th>REGISTERED</th></tr></thead><tbody id="memberRows"></tbody></table></div></article>
+  </section>
+
+  <section class="page" id="books">
+   <div class="section-head"><div><h2>Book Catalog</h2><p class="muted">Manage titles and available copies.</p></div></div>
+   <article class="card form-card"><h3>Add a Book</h3><div class="form-grid"><label>BOOK TITLE<input id="bookTitle" placeholder="Book title"></label><label>AUTHOR<input id="bookAuthor" placeholder="Author name"></label><label>ISBN (optional)<input id="bookIsbn" placeholder="ISBN"></label><label>TOTAL COPIES<input id="bookCopies" type="number" min="1" value="1"></label></div><button class="primary" id="addBookBtn">＋ Add to Catalog</button><div class="message" id="bookMessage"></div></article>
+   <article class="card table-card"><div class="card-head"><h3>Library Catalog</h3><input class="table-search" id="bookSearch" placeholder="Search books..."></div><div class="table-wrap"><table><thead><tr><th>TITLE</th><th>AUTHOR</th><th>AVAILABLE</th><th>TOTAL</th></tr></thead><tbody id="bookRows"></tbody></table></div></article>
+  </section>
+
+  <section class="page" id="verify">
+   <div class="section-head"><div><h2>Identification Verification</h2><p class="muted">Check the modular arithmetic digit and member registry.</p></div></div>
+   <article class="card form-card"><h3>Verify Library ID</h3><label>MEMBER IDENTIFICATION NUMBER<input id="verifyId" placeholder="26-0142-3"></label><button class="primary" id="verifyBtn">Verify ID →</button><div class="message" id="verifyMessage"></div></article>
+  </section>
+
+  <section class="page" id="cipher">
+   <div class="section-head"><div><h2>Encryption Workspace</h2><p class="muted">Affine cipher demonstration for letters and digits.</p></div></div>
+   <article class="card form-card"><h3>Text Transformation</h3><div class="form-grid"><label>OPERATION<select id="cipherMode"><option value="enc">Encrypt</option><option value="dec">Decrypt</option></select></label><label>INPUT TEXT<input id="cipherInput" placeholder="e.g. ANA CRUZ / 1205"></label></div><button class="primary" id="cipherBtn">Run transformation</button><div class="cipher-output" id="cipherOutput"></div><div class="message" id="cipherMessage"></div><p class="muted tiny">Educational cipher only. This is not secure encryption for passwords or sensitive data.</p></article>
+  </section>
+
+  <section class="page" id="circulation">
+   <div class="section-head"><div><h2>Book Circulation</h2><p class="muted">Create loans and process returns.</p></div></div>
+   <article class="card form-card"><h3>New Borrowing Transaction</h3><div class="form-grid"><label>MEMBER ID<input id="borrowMember" placeholder="26-0142-3"></label><label>BOOK<select id="borrowBook"><option value="">Choose a book</option></select></label><label>DUE DATE<input id="borrowDue" type="date"></label></div><button class="primary" id="borrowBtn">＋ Confirm Borrowing</button><div class="message" id="borrowMessage"></div></article>
+   <article class="card table-card"><div class="card-head"><h3>Transaction History</h3><input class="table-search" id="transactionSearch" placeholder="Search transactions..."></div><div class="table-wrap"><table><thead><tr><th>MEMBER</th><th>BOOK</th><th>BORROWED</th><th>DUE DATE</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="transactionRows"></tbody></table></div></article>
+  </section>
+  <footer>AKLATAN · Shared Library Management System</footer>
+ </main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="script.js"></script>
+</body>
+</html>
